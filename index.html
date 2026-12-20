@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DeepFake Authenticator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #071426;
+            color: white;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: auto;
+            padding: 30px;
+            background: #10243d;
+            border-radius: 15px;
+        }
+
+        h1 {
+            color: #32d9ff;
+        }
+
+        input {
+            margin: 20px;
+        }
+
+        button {
+            background: #00bcd4;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #00e5ff;
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 15px;
+            background: #193653;
+            border-radius: 10px;
+        }
+
+        .note {
+            color: #b8c7d9;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>DeepFake Authenticator</h1>
+
+    <p>Check an image for signs of AI-generated content.</p>
+
+    <input type="file" id="media" accept="image/*">
+
+    <br>
+
+    <button onclick="analyzeMedia()">
+        Authenticate Media
+    </button>
+
+    <div id="result">
+        Upload an image to begin analysis.
+    </div>
+
+    <p class="note">
+        Results are model estimates, not proof of authenticity.
+    </p>
+
+</div>
+
+<script>
+
+async function analyzeMedia() {
+
+    const fileInput = document.getElementById("media");
+    const result = document.getElementById("result");
+
+    if (!fileInput.files.length) {
+        result.innerHTML = "Please upload an image first.";
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("file", fileInput.files[0]);
+
+    result.innerHTML = "Analyzing image... Please wait.";
+
+    try {
+
+        const response = await fetch("/analyze", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            result.innerHTML = data.error || "Analysis failed.";
+            return;
+        }
+
+        result.innerHTML = `
+            <h3>Analysis Result</h3>
+            <p><b>Model prediction:</b> ${data.prediction}</p>
+            <p><b>Confidence:</b> ${data.confidence}%</p>
+            <p class="note">${data.message}</p>
+        `;
+
+    } catch (error) {
+
+        result.innerHTML = "Server error. Please try again.";
+
+    }
+}
+
+</script>
+
+</body>
+</html>
