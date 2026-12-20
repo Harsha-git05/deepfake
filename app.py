@@ -1,4 +1,4 @@
-
+import os
 from flask import Flask, request, jsonify, render_template_string
 from PIL import Image
 from transformers import pipeline
@@ -63,4 +63,5 @@ def analyze():
 
 
 if __name__ == "__main__":
-    app.run(debug=False)
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host="0.0.0.0", port=port, debug=False)
